@@ -1,5 +1,7 @@
 # RigLight
 
+**Download:** the ready-to-run exe is on the [Releases page](https://github.com/Carsonn-Liu/RigLight/releases/latest).
+
 A small Windows tray app that sets **one color, effect and brightness for every RGB part of a PC**
 and turns them all off and on in one click. It replaces GIGABYTE Control Center for lighting.
 
