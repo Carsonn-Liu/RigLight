@@ -3,6 +3,7 @@
 #include <chrono>
 
 #include "core/effects.h"
+#include "win/log.h"
 
 namespace rl {
 
@@ -125,7 +126,7 @@ void LightController::onRetryTimer() {
     if (ram_.needsRetry()) ram_.onRetryTimer();
 }
 
-void LightController::shutdown() {
+void LightController::shutdown(bool systemPowerOff) {
     if (shutdownDone_) return;
     shutdownDone_ = true;
     const LightState handoff = currentState();
@@ -136,7 +137,12 @@ void LightController::shutdown() {
     cv_.notify_all();
     if (anim_.joinable()) anim_.join();  // joined before the RAM releases control
     std::lock_guard lk(devMu_);
-    mb_.releaseControl(board(handoff));
+    if (systemPowerOff) {
+        const bool ok = mb_.powerOff(board(handoff));
+        logLine(std::string("shutdown: session ending, ARGB headers off ") + (ok ? "ok" : "FAILED"));
+    } else {
+        mb_.releaseControl(board(handoff));
+    }
     ram_.shutdown();
     ene_.shutdown();
 }

@@ -17,6 +17,7 @@ public:
     bool apply(const LightState& s);   // reinit first if needed; closes on failure
     // Return the ARGB headers to hardware effects before shutdown so other RGB software can own them.
     bool releaseControl(const LightState& s);
+    bool powerOff(const LightState& s);  // system shutdown: headers dark, BIOS S5 policy
     // One animation frame (already-scaled color). Never reinits: it runs 20x a second on the
     // animation thread, so a lost device waits for the UI thread's retry/resume/arrival.
     bool writeFrame(Rgb color);

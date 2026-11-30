@@ -84,6 +84,9 @@ std::vector<Step> applySteps(const LightState& s);
 // Restore every zone, including the ARGB headers, to controller-run effects before another
 // lighting application (or a clean RigLight exit) takes over. No flash commands.
 std::vector<Step> releaseSteps(const LightState& s);
+// System shutdown/logoff: ARGB headers blanked and switched off in hardware, onboard zones keep
+// the state, then CC32 00 so the BIOS S5 lighting policy applies (direct pixels would stay lit).
+std::vector<Step> powerOffSteps(const LightState& s);
 // One animation frame: every zone static ("direct", period0 = 0) at full max_brightness with the
 // already-scaled frame color, then commit. Used for breathing/rainbow so the board follows
 // RigLight's clock instead of its own effect timer (which drifted against the RAM).

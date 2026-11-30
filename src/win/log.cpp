@@ -26,7 +26,12 @@ static void append(const std::string& text, bool truncate) {
     CloseHandle(h);
 }
 
-void logReset() { append("", true); }
+void logReset() {
+    // Keep the previous session (e.g. what happened at the last shutdown) as riglight.prev.log.
+    const std::wstring p = logPath();
+    MoveFileExW(p.c_str(), (p.substr(0, p.size() - 4) + L".prev.log").c_str(), MOVEFILE_REPLACE_EXISTING);
+    append("", true);
+}
 
 void logLine(const std::string& line) {
     SYSTEMTIME t;

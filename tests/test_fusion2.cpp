@@ -300,3 +300,26 @@ TEST(fusion2_never_emits_flash_commands) {
         CHECK_EQ(s.bytes[0], 0xCC);
     }
 }
+
+TEST(fusion2_power_off_blanks_argb_headers_and_hands_back_to_hardware) {
+    // System shutdown: the ARGB headers keep +5VSB, and direct pixels would stay lit in S5.
+    // Blank them, switch their hardware zones off and return to hardware effects (BIOS S5 policy).
+    const auto steps = powerOffSteps(make(Effect::Static, Rgb{255, 106, 0}, 100));
+    bool sawStrip = false, sawHeaderOff = false, sawOnboardColor = false;
+    for (const Step& s : steps) {
+        CHECK(isAllowedVolatile(s.bytes));
+        CHECK(!isForbidden(s.bytes));
+        if (s.bytes[1] == kStripHeader1 || s.bytes[1] == kStripHeader2) {
+            sawStrip = true;
+            for (int i = 5; i < 5 + s.bytes[4]; ++i) CHECK_EQ(s.bytes[i], 0);
+        }
+        if (s.bytes[1] == kBoardZones[0].reg || s.bytes[1] == kBoardZones[1].reg) {
+            sawHeaderOff = true;
+            CHECK_EQ(s.bytes[12], 0);  // max brightness 0
+        }
+        if (s.bytes[1] == kBoardZones[2].reg && s.bytes[16] == 255) sawOnboardColor = true;
+    }
+    CHECK(sawStrip && sawHeaderOff && sawOnboardColor);
+    CHECK(steps.back().bytes == bytes({0xCC, 0x32, 0x00}));
+    CHECK(steps[steps.size() - 2].bytes == bytes({0xCC, 0x28, 0x7D, 0x00, 0x00, 0x00}));
+}

@@ -212,6 +212,20 @@ std::vector<Step> releaseSteps(const LightState& s) {
     return v;
 }
 
+std::vector<Step> powerOffSteps(const LightState& s) {
+    LightState off = s;
+    off.on = false;
+    std::vector<Step> v;
+    appendStripPackets(v, Rgb{});
+    for (size_t i = 0; i < kBoardZones.size(); ++i) v.push_back({effectPacket(kBoardZones[i], i < 2 ? off : s)});
+    Packet commit{};
+    commit[0] = kReportId;
+    commit[1] = 0x28;
+    putU32(commit, 2, kBoardZoneMask);
+    v.push_back({commit});
+    v.push_back({command(0x32, 0x00), false, 50});  // headers back to hardware effects
+    return v;
+}
 std::vector<Step> frameSteps(Rgb color) {
     LightState s;
     s.on = true;

@@ -40,7 +40,7 @@ public:
     void onCorsairSession(int state) { ram_.onSessionState(state); }
     void onCorsairDevice() { ram_.onDeviceConnected(); }
     void onRetryTimer();
-    void shutdown();
+    void shutdown(bool systemPowerOff = false);
     bool motherboardAvailable() const;
     bool gpuAvailable() const;
     bool ramAvailable() const { return ram_.available() || ene_.available(); }

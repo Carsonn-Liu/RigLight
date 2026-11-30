@@ -192,13 +192,13 @@ void App::reloadSettingsIfChanged() {
     }
 }
 
-void App::quit() {
+void App::quit(bool systemPowerOff) {
     if (shutDown_) return;
     shutDown_ = true;
     KillTimer(hwnd_, kRetryTimerId);
     KillTimer(hwnd_, kTrayRetryTimerId);
     KillTimer(hwnd_, kSettingsTimerId);
-    lights_->shutdown();  // stop animation, release control, disconnect
+    lights_->shutdown(systemPowerOff);  // stop animation, release control, disconnect
     tray_.remove();
     panel_.destroy();
     DestroyWindow(hwnd_);
@@ -294,7 +294,7 @@ LRESULT App::handle(UINT msg, WPARAM wp, LPARAM lp) {
         case WM_QUERYENDSESSION:
             return TRUE;
         case WM_ENDSESSION:
-            if (wp) quit();
+            if (wp) quit(true);  // shutdown/logoff: the ARGB headers keep standby power
             return 0;
         case WM_DESTROY:
             PostQuitMessage(0);

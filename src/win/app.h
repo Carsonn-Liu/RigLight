@@ -30,7 +30,7 @@ private:
     void changeBoardGain(int pct);
     void changeFavorites(const std::vector<Rgb>& f);
     void addTrayIcon();
-    void quit();
+    void quit(bool systemPowerOff = false);
     void reloadSettingsIfChanged();
 
     HINSTANCE inst_;

@@ -78,6 +78,15 @@ bool Fusion2Device::releaseControl(const LightState& s) {
     return true;
 }
 
+bool Fusion2Device::powerOff(const LightState& s) {
+    if (!ready_) return false;
+    if (!run(dev_, powerOffSteps(s), nullptr)) {
+        close();
+        return false;
+    }
+    return true;
+}
+
 bool Fusion2Device::writeFrame(Rgb color) {
     if (!ready_) return false;
     if (!run(dev_, frameSteps(color), nullptr)) {
