@@ -1,0 +1,8 @@
+build/
+*.exe
+*.zip
+*.dll
+riglight-probe.txt
+.superpowers/
+# Corsair's iCUE SDK has no redistribution license: build.bat downloads it from Corsair's release.
+third_party/iCUESDK/
